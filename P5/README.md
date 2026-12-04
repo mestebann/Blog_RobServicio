@@ -1,6 +1,6 @@
 # Blog_RobServicio
 
-El objetivo es que un robot aspirador sepa dónde está dentro de una casa usando solo su láser, su odometría y el plano de la casa en una imagen. Para ello se usa la localización de Monte Carlo, un filtro de partículas: cada partícula es una posible pose del robot (x, y y orientación) con una probabilidad, que se actualiza comparando la lectura real del láser con la que se tendría si el robot estuviera en esa partícula. La pose real (`HAL.getPose3d()`) solo se ha usado en las pruebas, para medir errores y calibrar la odometría; el código final no la usa. La práctica la he dividido en seis pasos: los sensores y la navegación, el mapa y las partículas, el modelo de movimiento, el modelo sensorial, el remuestreo por ruleta con la estimación de la posición, y el número variable de partículas con la relocalización.
+El objetivo es que un robot aspirador sepa dónde está dentro de una casa usando solo su láser, su odometría y el plano de la casa en una imagen. Para ello se usa el algoritmo AMCL (Adaptive Monte Carlo Localization), un filtro de partículas: cada partícula es una posible pose del robot (x, y y orientación) con una probabilidad, que se actualiza comparando la lectura real del láser con la que se tendría si el robot estuviera en esa partícula. La pose real (`HAL.getPose3d()`) solo se ha usado en las pruebas, para medir errores y calibrar la odometría; el código final no la usa. La práctica la he dividido en seis pasos: los sensores y la navegación, el mapa y las partículas, el modelo de movimiento, el modelo sensorial, el remuestreo por ruleta con la estimación de la posición, y el número variable de partículas con la relocalización.
 
 Cada vez que el robot avanza 10 cm o gira 10º según la odometría, el filtro hace un ciclo completo:
 
@@ -58,7 +58,7 @@ También se probó la media ponderada de todas las partículas. En la media, la 
 
 ## PASO 6: NÚMERO DE PARTÍCULAS VARIABLE Y RELOCALIZACIÓN
 
-El número de partículas no es fijo, cuando no se sabe nada tiene que haber más. En cada actualización se mide la dispersión de la nube, la distancia media de las partículas a su centro. Si la nube está junta se usan 200 partículas (`N_MIN`), si la dispersión llega a 1 m se usan 1000 (`N_MAX`), y entre medias un número proporcional; la ruleta genera esa cantidad de hijos. Al empezar hay 1000 partículas y, una vez localizado, unas 300.
+Esta es la parte adaptativa del AMCL: el número de partículas no es fijo, y cuando no se sabe nada tiene que haber más. En cada actualización se mide la dispersión de la nube, la distancia media de las partículas a su centro. Si la nube está junta se usan 200 partículas (`N_MIN`), si la dispersión llega a 1 m se usan 1000 (`N_MAX`), y entre medias un número proporcional; la ruleta genera esa cantidad de hijos. Al empezar hay 1000 partículas y, una vez localizado, unas 300.
 
 El filtro también tiene que darse cuenta de cuándo no sabe dónde está. Si la nube está en un sitio equivocado, ni la mejor partícula encaja con el láser y su verosimilitud se queda baja. Por eso en cada actualización se calcula una media suavizada de la verosimilitud máxima, `v_media`, y si baja de 0,2 se da por perdido: se descartan todas las partículas y se vuelven a repartir 1000 por toda la casa, como al principio. Después, `v_media` vuelve a 1 para darle tiempo a encontrar al robot.
 
