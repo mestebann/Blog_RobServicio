@@ -70,7 +70,7 @@ La prueba se hace en el circuito simple, que la red no ha visto al entrenar. Con
 
 ## DATASET PROPIO
 
-El dataset está subido como release de este repositorio: [PENDIENTE: enlace a mi_dataset.zip]
+El dataset está subido como release de este repositorio: [mi_dataset.zip](https://github.com/mestebann/Blog_RobServicio/releases/download/v1.0.0/mi_dataset.zip)
 
 Dentro está la carpeta `images`, con las 16 092 imágenes en JPG de 640 x 480, y `label.csv`, con las columnas `image`, `v`, `w`, `circuito`, `sentido` y `sesion`. Las sesiones que acaban en `_pert` son las vueltas con perturbaciones.
 
